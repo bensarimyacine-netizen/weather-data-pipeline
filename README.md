@@ -1,202 +1,125 @@
-\# Weather Data Engineering Pipeline
+# Weather Data Engineering Pipeline
 
 An end-to-end data engineering project that collects weather data from multiple cities, processes it using PySpark on Databricks, and orchestrates the pipeline with Apache Airflow.
 
-
-
-\## Project Overview
+## Project Overview
 
 This project collects current weather observations from the Open-Meteo API for four cities:
 
-\- Montreal
+- Montreal
+- Toronto
+- Vancouver
+- New York
 
-\- Toronto
+The data is extracted using Python and Pandas, processed with PySpark on Databricks, and stored in Delta and Parquet formats using a Medallion Architecture.
 
-\- Vancouver
+## Architecture
 
-\- New York
-
-The data is extracted using Python and Pandas, processed with PySpark on Databricks, and stored in Parquet format using a Medallion Architecture.
-
-
-
-
-
-\## Architecture
-
-\*\*Open-Meteo API → Python / Pandas → Databricks / PySpark → Bronze → Silver → Gold\*\*
+**Open-Meteo API → Python / Pandas → Databricks / PySpark → Bronze → Silver → Gold**
 
 Apache Airflow orchestrates the execution of the Databricks Job.
 
+## Pipeline Workflow
 
+### 1. Data Extraction
 
-\## Pipeline Workflow
+- Fetches current weather data from the Open-Meteo API.
+- Collects temperature, relative humidity, wind speed, city, and timestamp.
+- Uses Python, Requests, and Pandas.
 
-\### 1. Data Extraction
+### 2. Bronze Layer — Raw Data
 
-\- Fetches current weather data from the Open-Meteo API.
+- Stores observations in a Delta table (`workspace.default.weather_bronze`).
+- Uses `MERGE` to insert only new records, based on city and timestamp.
 
-\- Collects temperature, relative humidity, wind speed, city, and timestamp.
+### 3. Silver Layer — Cleaned Data
 
-\- Uses Python, Requests, and Pandas.
+- Removes duplicate records.
+- Handles missing values.
+- Converts columns to the appropriate data types.
 
+### 4. Gold Layer — Aggregated Data
 
+- Groups observations by city.
+- Calculates total observations.
+- Computes average temperature, humidity, and wind speed.
 
-\### 2. Bronze Layer — Raw Data
+## Data Storage
 
-\- Stores incoming observations in Parquet format.
+Bronze is a Delta table. Silver and Gold are Parquet files in a Databricks Unity Catalog Volume:
 
-\- Combines new observations with existing data.
+- `silver/`
+- `gold/`
 
-\- Removes duplicate records based on city and timestamp.
-
-
-
-\### 3. Silver Layer — Cleaned Data
-
-\- Removes duplicate records.
-
-\- Handles missing values.
-
-\- Converts columns to the appropriate data types.
-
-
-
-\### 4. Gold Layer — Aggregated Data
-
-\- Groups observations by city.
-
-\- Calculates total observations.
-
-\- Computes average temperature, humidity, and wind speed.
-
-
-
-\## Data Storage
-
-Data is stored as Parquet files in a Databricks Unity Catalog Volume:
-
-\- `bronze/`
-
-\- `silver/`
-
-\- `gold/`
-
-
-
-\## Workflow Orchestration
+## Workflow Orchestration
 
 Apache Airflow runs locally using Docker and triggers a preconfigured Databricks Job.
 
-\- DAG: `weather\_pipeline`
+- DAG: `weather_pipeline`
+- Schedule: Daily (`@daily`)
+- Databricks compute: Serverless
 
-\- Schedule: Daily (`@daily`)
+**Note:** Since Airflow runs locally, the computer and Docker must remain running for scheduled executions.
 
-\- Databricks compute: Serverless
+## Technologies Used
 
+- Python
+- Pandas
+- PySpark
+- Databricks
+- Apache Airflow
+- Docker
+- Delta Lake
+- Parquet
+- Open-Meteo API
+- Git / GitHub
 
-
-\*\*Note:\*\* Since Airflow runs locally, the computer and Docker must remain running for scheduled executions.
-
-
-
-\## Technologies Used
-
-\- Python
-
-\- Pandas
-
-\- PySpark
-
-\- Databricks
-
-\- Apache Airflow
-
-\- Docker
-
-\- Parquet
-
-\- Open-Meteo API
-
-\- Git / GitHub
-
-
-
-\## Project Structure
+## Project Structure
 
 ```text
-
 weather-data-pipeline/
-
 ├── dags/
-
-│   └── weather\_pipeline.py
-
+│   └── weather_pipeline.py
 ├── notebooks/
-
-│   └── weather\_pipeline.ipynb
-
+│   └── weather_pipeline.ipynb
 ├── Dockerfile
-
+├── screenshots/
 ├── docker-compose.yml
-
 ├── requirements.txt
-
 ├── .gitignore
-
 └── README.md
-
 ```
 
+## Setup Notes
 
-
-\## Setup Notes
-
-1\. Create a Databricks Unity Catalog Volume named `weather\_volume`.
-
-2\. Configure the notebook paths to match the Volume location.
-
-3\. Initialize the Bronze directory with valid Parquet data before the first execution.
-
-4\. Create a Databricks Job using the weather pipeline notebook.
-
-5\. Configure the Airflow connection `databricks\_default` with your Databricks workspace host and access token.
-
-6\. Start Airflow using Docker.
+1. Create a Databricks Unity Catalog Volume named `weather_volume`.
+2. Configure the notebook paths to match the Volume location.
+3. Create the Bronze Delta table `workspace.default.weather_bronze` (columns: `city`, `time`, `temperature`, `humidity`, `wind_speed`).
+4. Create a Databricks Job using the weather pipeline notebook.
+5. Configure the Airflow connection `databricks_default` with your Databricks workspace host and access token.
+6. Start Airflow using Docker.
 
 Never commit access tokens, passwords, or `.env` files to GitHub.
 
-
-
-\## Learning Objectives
+## Learning Objectives
 
 This project demonstrates practical experience with:
 
-\- Building an end-to-end data pipeline.
+- Building an end-to-end data pipeline.
+- Extracting data from REST APIs.
+- Processing data with PySpark.
+- Implementing the Bronze, Silver, and Gold layers.
+- Working with Databricks and Unity Catalog.
+- Orchestrating workflows with Apache Airflow.
+- Containerizing applications with Docker.
 
-\- Extracting data from REST APIs.
+## Captures d'écran
 
-\- Processing data with PySpark.
+![Architecture](screenshots/architecture.png)
 
-\- Implementing the Bronze, Silver, and Gold layers.
+![DAG Airflow](screenshots/airflow.png)
 
-\- Working with Databricks and Unity Catalog.
+![Notebook](screenshots/notebook.png)
 
-\- Orchestrating workflows with Apache Airflow.
-
-\- Containerizing applications with Docker.
-
-
-
-
-
-\## Captures d'écran
-
-!\[Architecture](screenshots/architecture.png)
-
-!\[DAG Airflow](screenshots/airflow.png)
-
-!\[Notebook](screenshots/notebook.png)
-
-!\[Table Gold](screenshots/gold.png)
+![Table Gold](screenshots/gold.png)
 

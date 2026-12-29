@@ -1,14 +1,10 @@
-#### **Weather Data Engineering Pipeline**
+\# Weather Data Engineering Pipeline
+
+An end-to-end data engineering project that collects weather data from multiple cities, processes it using PySpark on Databricks, and orchestrates the pipeline with Apache Airflow.
 
 
 
-This is an end-to-end data engineering project that collects weather data from multiple cities, processes it using PySpark on Databricks, and orchestrates the pipeline with Apache Airflow.
-
-
-
-
-
-##### **Project Overview**
+\## Project Overview
 
 This project collects current weather observations from the Open-Meteo API for four cities:
 
@@ -24,17 +20,19 @@ The data is extracted using Python and Pandas, processed with PySpark on Databri
 
 
 
-##### **Architecture**
 
-Open-Meteo API → Python / Pandas → Databricks / PySpark → Bronze → Silver → Gold
+
+\## Architecture
+
+\*\*Open-Meteo API → Python / Pandas → Databricks / PySpark → Bronze → Silver → Gold\*\*
 
 Apache Airflow orchestrates the execution of the Databricks Job.
 
 
 
-##### **Pipeline Workflow**
+\## Pipeline Workflow
 
-1\. Data Extraction
+\### 1. Data Extraction
 
 \- Fetches current weather data from the Open-Meteo API.
 
@@ -44,7 +42,7 @@ Apache Airflow orchestrates the execution of the Databricks Job.
 
 
 
-2\. Bronze Layer — Raw Data
+\### 2. Bronze Layer — Raw Data
 
 \- Stores incoming observations in Parquet format.
 
@@ -54,7 +52,7 @@ Apache Airflow orchestrates the execution of the Databricks Job.
 
 
 
-3\. Silver Layer — Cleaned Data
+\### 3. Silver Layer — Cleaned Data
 
 \- Removes duplicate records.
 
@@ -64,7 +62,7 @@ Apache Airflow orchestrates the execution of the Databricks Job.
 
 
 
-4\. Gold Layer — Aggregated Data
+\### 4. Gold Layer — Aggregated Data
 
 \- Groups observations by city.
 
@@ -74,7 +72,7 @@ Apache Airflow orchestrates the execution of the Databricks Job.
 
 
 
-##### **Data Storage**
+\## Data Storage
 
 Data is stored as Parquet files in a Databricks Unity Catalog Volume:
 
@@ -86,7 +84,7 @@ Data is stored as Parquet files in a Databricks Unity Catalog Volume:
 
 
 
-##### **Workflow Orchestration**
+\## Workflow Orchestration
 
 Apache Airflow runs locally using Docker and triggers a preconfigured Databricks Job.
 
@@ -96,11 +94,13 @@ Apache Airflow runs locally using Docker and triggers a preconfigured Databricks
 
 \- Databricks compute: Serverless
 
+
+
 \*\*Note:\*\* Since Airflow runs locally, the computer and Docker must remain running for scheduled executions.
 
 
 
-##### **Technologies Used**
+\## Technologies Used
 
 \- Python
 
@@ -122,9 +122,9 @@ Apache Airflow runs locally using Docker and triggers a preconfigured Databricks
 
 
 
-##### **## Project Structure**
+\## Project Structure
 
-
+```text
 
 weather-data-pipeline/
 
@@ -146,11 +146,11 @@ weather-data-pipeline/
 
 └── README.md
 
+```
 
 
 
-
-##### **Setup Notes**
+\## Setup Notes
 
 1\. Create a Databricks Unity Catalog Volume named `weather\_volume`.
 
@@ -168,11 +168,9 @@ Never commit access tokens, passwords, or `.env` files to GitHub.
 
 
 
-##### **Learning Objectives**
+\## Learning Objectives
 
 This project demonstrates practical experience with:
-
-
 
 \- Building an end-to-end data pipeline.
 
@@ -187,4 +185,18 @@ This project demonstrates practical experience with:
 \- Orchestrating workflows with Apache Airflow.
 
 \- Containerizing applications with Docker.
+
+
+
+
+
+\## Captures d'écran
+
+!\[Architecture](screenshots/architecture.png)
+
+!\[DAG Airflow](screenshots/airflow.png)
+
+!\[Notebook](screenshots/notebook.png)
+
+!\[Table Gold](screenshots/gold.png)
 

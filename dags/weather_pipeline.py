@@ -16,5 +16,5 @@ with DAG(
         task_id="run_databricks_weather_pipeline",
         databricks_conn_id="databricks_default",
         job_id=912551469360849,
-        retries=2;
+        retries=2,
     )
